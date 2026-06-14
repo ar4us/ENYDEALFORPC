@@ -1,8 +1,9 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
 const logger = require('../logger');
-const { parsePrice } = require('./utils');
+const { parsePrice, normalizeImageUrl } = require('./utils');
 
+const BASE_URL = 'https://pcgamercasa.ma';
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
 /**
@@ -11,7 +12,7 @@ const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
  * @returns {Promise<Array>} Scraped products.
  */
 async function scrapePCGamerCasa(query) {
-  const url = `https://pcgamercasa.ma/?s=${encodeURIComponent(query)}&post_type=product`;
+  const url = `${BASE_URL}/?s=${encodeURIComponent(query)}&post_type=product`;
   
   try {
     const response = await axios.get(url, {
@@ -25,8 +26,11 @@ async function scrapePCGamerCasa(query) {
     $('.product').each((_, element) => {
       const title = $(element).find('.woocommerce-loop-product__title, .product-title').text().trim();
       const link = $(element).find('a').first().attr('href');
-      const img = $(element).find('img').first().attr('src');
       
+      const imgEl = $(element).find('img').first();
+      const rawImg = imgEl.attr('data-src') || imgEl.attr('data-lazy-src') || imgEl.attr('data-original') || imgEl.attr('src');
+      const img = normalizeImageUrl(rawImg, BASE_URL);
+
       const priceText = $(element).find('.price').text().trim();
       const priceVal = parsePrice(priceText);
       
@@ -38,8 +42,8 @@ async function scrapePCGamerCasa(query) {
           title,
           price: priceVal,
           store: 'PC Gamer Casa',
-          image: img || '',
-          link,
+          image: img,
+          link: normalizeImageUrl(link, BASE_URL),
           inStock,
           category: title.toLowerCase().includes('pc gamer') || title.toLowerCase().includes('complet') || title.toLowerCase().includes('config') ? 'build' : 'component',
           isFallback: false

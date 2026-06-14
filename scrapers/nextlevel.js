@@ -1,8 +1,9 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
 const logger = require('../logger');
-const { parsePrice } = require('./utils');
+const { parsePrice, normalizeImageUrl } = require('./utils');
 
+const BASE_URL = 'https://www.nextlevelpc.ma';
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
 /**
@@ -11,7 +12,7 @@ const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
  * @returns {Promise<Array>} Scraped products.
  */
 async function scrapeNextLevel(query) {
-  const url = `https://www.nextlevelpc.ma/recherche?s=${encodeURIComponent(query)}`;
+  const url = `${BASE_URL}/recherche?s=${encodeURIComponent(query)}`;
   
   try {
     const response = await axios.get(url, {
@@ -28,8 +29,11 @@ async function scrapeNextLevel(query) {
     $('.product-miniature').each((_, element) => {
       const title = $(element).find('.product-title a').text().trim();
       const link = $(element).find('.product-title a').attr('href');
-      const img = $(element).find('.product-thumbnail img').attr('src');
       
+      const imgEl = $(element).find('.product-thumbnail img').first();
+      const rawImg = imgEl.attr('data-full-size-image-url') || imgEl.attr('data-src') || imgEl.attr('data-lazy-src') || imgEl.attr('src');
+      const img = normalizeImageUrl(rawImg, BASE_URL);
+
       const priceText = $(element).find('.price').text().trim();
       const priceVal = parsePrice(priceText);
       
@@ -41,8 +45,8 @@ async function scrapeNextLevel(query) {
           title,
           price: priceVal,
           store: 'Next Level PC',
-          image: img || '',
-          link,
+          image: img,
+          link: normalizeImageUrl(link, BASE_URL),
           inStock,
           category: title.toLowerCase().includes('pc gamer') || title.toLowerCase().includes('complet') || title.toLowerCase().includes('config') ? 'build' : 'component',
           isFallback: false

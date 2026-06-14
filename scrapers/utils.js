@@ -27,6 +27,29 @@ function parsePrice(priceText) {
   return parseInt(numbersOnly, 10) || 0;
 }
 
+/**
+ * Normalizes relative e-commerce image paths into absolute URLs.
+ * @param {string} imgUrl Raw image path from the parsed page.
+ * @param {string} baseUrl The store's base website URL (e.g. https://www.ultrapc.ma).
+ * @returns {string} Fully qualified absolute image URL.
+ */
+function normalizeImageUrl(imgUrl, baseUrl) {
+  if (!imgUrl) return '';
+  let cleaned = imgUrl.trim();
+  
+  if (cleaned.startsWith('//')) {
+    return 'https:' + cleaned;
+  }
+  if (cleaned.startsWith('/')) {
+    return baseUrl.replace(/\/+$/, '') + cleaned;
+  }
+  if (!cleaned.startsWith('http://') && !cleaned.startsWith('https://')) {
+    return baseUrl.replace(/\/+$/, '') + '/' + cleaned;
+  }
+  return cleaned;
+}
+
 module.exports = {
-  parsePrice
+  parsePrice,
+  normalizeImageUrl
 };

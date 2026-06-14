@@ -147,6 +147,18 @@ const localizations = {
   'footer-badge': 'storesCount'
 };
 
+// Image Load Error Handler
+window.handleImgError = function(imgEl, category) {
+  const defaultSvg = category === 'build' 
+    ? `<svg class="product-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="width:70px; height:70px; color:var(--text-muted);"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="12" y1="14" x2="12" y2="14"></line><line x1="12" y1="18" x2="12" y2="18"></line><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="16" y2="10"></line></svg>`
+    : `<svg class="product-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" style="width:70px; height:70px; color:var(--text-muted);"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect><rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line><line x1="10" y1="6" x2="18" y2="6"></line><line x1="10" y1="18" x2="18" y2="18"></line></svg>`;
+  
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = defaultSvg;
+  const svgEl = wrapper.firstElementChild;
+  imgEl.replaceWith(svgEl);
+};
+
 // Initialize Application
 function init() {
   renderStoresFilter();
@@ -408,7 +420,7 @@ function createProductCard(product, isCheapest) {
     <div class="product-image-container">
       <span class="store-logo-tag">${product.store}</span>
       ${product.image && !product.image.includes('placeholder') && !product.image.includes('pc.png') && !product.image.includes('component.png')
-        ? `<img class="product-image" src="${product.image}" alt="${product.title}" onerror="this.outerHTML='${defaultSvg}'">`
+        ? `<img class="product-image" src="${product.image}" alt="${product.title}" onerror="handleImgError(this, '${product.category}')">`
         : defaultSvg
       }
     </div>
