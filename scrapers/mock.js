@@ -9,6 +9,18 @@ const stores = [
   'Master Gaming'
 ];
 
+// Map store names to their actual real-world domains
+const storeDomains = {
+  'Ultra PC': 'https://www.ultrapc.ma',
+  'Next Level PC': 'https://www.nextlevelpc.ma',
+  'Setup Game': 'https://setupgame.ma',
+  'Osaka Gaming': 'https://osaka.ma',
+  'Techspace': 'https://techspace.ma',
+  'MaxGaming': 'https://maxgaming.ma',
+  'PC Gamer Casa': 'https://pcgamercasa.ma',
+  'Master Gaming': 'https://mastergaming.ma'
+};
+
 // Base mock catalog with template items
 const mockCatalog = [
   // CPUs
@@ -158,28 +170,35 @@ function searchMockData(query) {
 
   const results = [];
 
-  // Generate unique price, stock and image details per store for each matched item
   matchedTemplates.forEach(template => {
     stores.forEach((store, idx) => {
       // Deterministic price variation based on store name index
-      const priceVariationPercent = ((idx * 7) % 15) - 7; // range: -7% to +7%
+      const priceVariationPercent = ((idx * 7) % 15) - 7;
       const finalPrice = Math.round(template.basePrice * (1 + priceVariationPercent / 100));
 
       // Deterministic stock status (85% chance of being in stock)
       const inStock = ((idx + template.title.length) % 7) !== 0;
-
-      // Clean store identifier for image placeholder
-      const storeSlug = store.toLowerCase().replace(/\s+/g, '-');
       
       // Determine standard hardware image path (using generic icons/visuals in UI)
       const imageType = template.category === 'build' ? 'pc' : 'component';
+
+      // Resolve actual real-world store domain
+      const domain = storeDomains[store] || 'https://www.google.com';
+
+      // Construct realistic search query URL for each target store
+      let link = '';
+      if (store === 'Ultra PC' || store === 'Next Level PC' || store === 'Techspace') {
+        link = `${domain}/recherche?s=${encodeURIComponent(query)}`;
+      } else {
+        link = `${domain}/?s=${encodeURIComponent(query)}&post_type=product`;
+      }
 
       results.push({
         title: template.title,
         price: finalPrice,
         store: store,
-        image: `/public/images/${imageType}.png`, // Frontend will handle placeholders gracefully
-        link: `https://www.${storeSlug}.ma/search?q=${encodeURIComponent(query)}`,
+        image: `/public/images/${imageType}.png`,
+        link: link,
         inStock: inStock,
         category: template.category,
         isFallback: true
@@ -187,7 +206,6 @@ function searchMockData(query) {
     });
   });
 
-  // Sort by price ascending
   return results.sort((a, b) => a.price - b.price);
 }
 
