@@ -1,0 +1,57 @@
+const axios = require('axios');
+const cheerio = require('cheerio');
+const logger = require('../logger');
+const { parsePrice } = require('./utils');
+
+const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+
+/**
+ * Scrapes Techspace for matching gaming components.
+ * @param {string} query Search keyword.
+ * @returns {Promise<Array>} Scraped products.
+ */
+async function scrapeTechspace(query) {
+  const url = `https://techspace.ma/recherche?s=${encodeURIComponent(query)}`;
+  
+  try {
+    const response = await axios.get(url, {
+      headers: { 'User-Agent': USER_AGENT },
+      timeout: 4000
+    });
+
+    const $ = cheerio.load(response.data);
+    const products = [];
+
+    $('.product-miniature, .product').each((_, element) => {
+      const title = $(element).find('.product-title, .woocommerce-loop-product__title').text().trim();
+      const link = $(element).find('a').first().attr('href');
+      const img = $(element).find('img').first().attr('src');
+      
+      const priceText = $(element).find('.price').text().trim();
+      const priceVal = parsePrice(priceText);
+      
+      const outOfStock = $(element).find('.out-of-stock, .rupture').length > 0;
+      const inStock = !outOfStock;
+
+      if (title && priceVal && link) {
+        products.push({
+          title,
+          price: priceVal,
+          store: 'Techspace',
+          image: img || '',
+          link,
+          inStock,
+          category: title.toLowerCase().includes('pc gamer') || title.toLowerCase().includes('complet') || title.toLowerCase().includes('config') ? 'build' : 'component',
+          isFallback: false
+        });
+      }
+    });
+
+    return products;
+  } catch (error) {
+    logger.warn(`Techspace scraping failed for query "${query}". Using mock fallback.`, { error: error.message });
+    throw error;
+  }
+}
+
+module.exports = scrapeTechspace;

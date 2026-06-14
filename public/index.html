@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="site-title">قارن أسعار قطع الجيمنج بالمغرب | Moroccan PC Parts Price Comparison</title>
+  <meta name="description" content="قارن أسعار قطع الحواسيب والتجميعات بين جميع المتاجر المغربية الموثوقة بسهولة ووفر أموالك. Compare gaming PC parts and builds prices across Moroccan stores.">
+  
+  <!-- Inter Font & Cairo Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <!-- Background Glows -->
+  <div class="glow-sphere glow-1"></div>
+  <div class="glow-sphere glow-2"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="container header-content">
+      <div class="logo">
+        <span class="logo-accent">ARGUS</span>
+        <span class="logo-text" id="logo-sub">COMPARE</span>
+      </div>
+      <button id="lang-toggle" class="btn btn-lang">EN</button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-content">
+      <h1 id="hero-title">قارن أسعار قطع الجيمنج في المغرب</h1>
+      <p id="hero-subtitle">ابحث عن أفضل الصفقات، قارن المخزون، ووفر أموالك عبر المتاجر المغربية الموثوقة</p>
+    </div>
+  </section>
+
+  <!-- Search & Filter Controls -->
+  <section class="search-section">
+    <div class="container">
+      <div class="search-box-wrapper">
+        <div class="search-input-group">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="search-input" placeholder="مثلاً: Ryzen 5 5600, RTX 4060, Ram 16Gb..." autocomplete="off">
+          <button id="clear-search" class="btn-clear hidden">&times;</button>
+          
+          <!-- Autocomplete Suggestions List -->
+          <div id="autocomplete-list" class="autocomplete-suggestions hidden"></div>
+        </div>
+        <button id="search-btn" class="btn btn-primary">
+          <span id="search-btn-text">ابحث الآن</span>
+          <span class="spinner hidden"></span>
+        </button>
+      </div>
+
+      <!-- Advanced Filter Toggle -->
+      <div class="filters-container">
+        <div class="filter-header">
+          <span id="filter-title">تصفية حسب المتجر والترتيب:</span>
+        </div>
+        
+        <!-- Stores Checkbox List -->
+        <div class="stores-filter-group" id="stores-filter-list">
+          <!-- Dynamically populated -->
+        </div>
+
+        <div class="sorting-controls">
+          <div class="sort-select-wrapper">
+            <span id="sort-label">ترتيب:</span>
+            <select id="sort-select">
+              <option value="price-asc" id="opt-price-asc">السعر: من الأقل للأعلى</option>
+              <option value="price-desc" id="opt-price-desc">السعر: من الأعلى للأقل</option>
+              <option value="stock-first" id="opt-stock-first">المتوفر في المخزون أولاً</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results Tabs -->
+  <section class="results-section">
+    <div class="container">
+      <!-- Tabs Navigation -->
+      <div class="tabs-nav">
+        <button class="tab-btn active" id="tab-components" data-tab="components">
+          <span id="tab-comp-title">القطع المنفردة</span>
+          <span class="badge" id="comp-count">0</span>
+        </button>
+        <button class="tab-btn" id="tab-builds" data-tab="builds">
+          <span id="tab-builds-title">التجميعات الكاملة (PC Gamer)</span>
+          <span class="badge" id="builds-count">0</span>
+        </button>
+      </div>
+
+      <!-- Main Results Display Area -->
+      <div id="results-loading" class="loading-state hidden">
+        <div class="skeleton-grid">
+          <!-- 6 skeleton cards -->
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+          <div class="skeleton-card"></div>
+        </div>
+      </div>
+
+      <div id="fallback-warning" class="warning-banner hidden">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="warning-icon"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        <span id="warning-text">تمت محاكاة بعض أسعار المتاجر بسبب قيود الحماية أو سرعة استجابة المخدمات.</span>
+      </div>
+
+      <div id="results-grid" class="products-grid">
+        <!-- Dynamically populated cards -->
+      </div>
+
+      <!-- Empty/Welcome State -->
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="empty-icon"><circle cx="12" cy="12" r="10"></circle><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+        </div>
+        <h3 id="empty-title">ابدأ البحث الآن</h3>
+        <p id="empty-desc">أدخل اسم القطعة أو المعالج أو كارت الشاشة لمقارنة الأسعار فوراً بين 8 متاجر مغربية موثوقة.</p>
+      </div>
+
+      <!-- No Results Found -->
+      <div id="no-results" class="empty-state hidden">
+        <div class="empty-icon-wrapper">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="empty-icon"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+        </div>
+        <h3 id="no-results-title">لم نجد نتائج مطابقة</h3>
+        <p id="no-results-desc">حاول استخدام كلمات مفتاحية عامة (مثال: RTX 4060 بدلاً من اسم الموديل الكامل).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-content">
+      <p id="footer-text">© 2026 Argus Compare. جميع الحقوق محفوظة. الأسعار استرشادية، يرجى تفعيل الدفع عند الاستلام دائماً لسلامتك.</p>
+      <div class="footer-links">
+        <span class="badge badge-stores-count" id="footer-badge">8 متاجر نشطة</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
